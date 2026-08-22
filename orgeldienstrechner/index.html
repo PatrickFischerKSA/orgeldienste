@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173d34">
+  <title>Sabines Orgeldienste</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Startseite">
+      <span class="brand-mark" aria-hidden="true">♪</span>
+      <span><strong>Sabines Orgeldienste</strong><small>Jahresübersicht &amp; Dienstkonto</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="ghost" id="exportExcel">⇩ <span>Excel</span></button>
+      <button class="ghost" id="exportPdf">⇩ <span>PDF</span></button>
+      <button class="icon-button" id="openSettings" aria-label="Einstellungen">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DIENSTKONTO <span id="heroYear"></span></p>
+        <h1>Guten Tag, Sabine.</h1>
+        <p>Hier behältst du deine Einsätze und dein Jahrespensum im Blick.</p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-top">
+          <div><strong id="totalCount">0</strong><span>von <b id="targetCount">94</b> Diensten</span></div>
+          <span class="percent" id="percentCount">0 %</span>
+        </div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+        <div class="progress-foot"><span id="remainingText">Noch 94 Dienste bis zum Jahresziel</span><b id="overBadge" hidden>Überpensum</b></div>
+      </div>
+    </section>
+
+    <section class="entry-panel">
+      <div class="date-picker">
+        <button id="prevDay" aria-label="Vorheriger Tag">‹</button>
+        <button class="date-main" id="openDate">
+          <span id="weekday">HEUTE</span>
+          <strong id="dateDisplay">–</strong>
+        </button>
+        <input type="date" id="dateInput" aria-label="Datum wählen">
+        <button id="nextDay" aria-label="Nächster Tag">›</button>
+      </div>
+
+      <div class="service-grid">
+        <button class="service-button featured" data-type="weekend">
+          <span class="service-icon">♬</span><span><strong>Ganzes Wochenende</strong><small>Samstag &amp; Sonntag</small></span><b data-points="weekend">+5</b>
+        </button>
+        <button class="service-button" data-type="singleService">
+          <span class="service-icon">♩</span><span><strong>Einzelner Gottesdienst</strong><small>Samstag oder Sonntag</small></span><b data-points="singleService">+3</b>
+        </button>
+        <button class="service-button" data-type="occasional">
+          <span class="service-icon">◇</span><span><strong>Einzeldienst</strong><small>Taufe, Trauung etc.</small></span><b data-points="occasional">+1</b>
+        </button>
+        <button class="service-button" data-type="accompaniment">
+          <span class="service-icon">♫</span><span><strong>Begleitung</strong><small>Solist, Schola etc.</small></span><b data-points="accompaniment">+1</b>
+        </button>
+        <button class="service-button" data-type="additional">
+          <span class="service-icon">＋</span><span><strong>Diverse Zusatzdienste</strong><small>Weitere besondere Einsätze</small></span><b data-points="additional">+1</b>
+        </button>
+        <button class="service-button half-service" data-type="additionalHalf">
+          <span class="service-icon">½</span><span><strong>Halber Zusatzdienst</strong><small>Die Hälfte eines Zusatzdienstes</small></span><b data-points-half="additional">+0,5</b>
+        </button>
+      </div>
+      <div class="entry-note">
+        <label for="noteInput">Notiz <span>optional</span></label>
+        <input id="noteInput" maxlength="160" placeholder="z. B. Taufe Familie Meier">
+      </div>
+      <p class="entry-hint">Ein Klick erfasst den Dienst sofort. Begleitungen können zusätzlich zu einem anderen Dienst gebucht werden.</p>
+    </section>
+
+    <section class="monthly-panel" aria-labelledby="monthlyTitle">
+      <div class="monthly-heading"><div><p class="eyebrow">MONATLICHES TEMPO</p><h2 id="monthlyTitle">Durchschnitt im Vergleich</h2></div><span id="averagePeriod">–</span></div>
+      <div class="average-grid">
+        <div class="average-value"><span>Bisheriger Monatsdurchschnitt</span><strong id="actualMonthly">0</strong><small>Dienste pro Monat</small></div>
+        <div class="average-divider" aria-hidden="true">im Verhältnis zu</div>
+        <div class="average-value target"><span>Notwendiger Monatsdurchschnitt</span><strong id="targetMonthly">0</strong><small>Dienste pro Monat</small></div>
+        <div class="pace-card" id="paceCard"><strong id="pacePercent">0 %</strong><span id="paceText">Noch keine Berechnung</span></div>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="section-title">
+        <div><p class="eyebrow">VERLAUF</p><h2>Letzte Einträge</h2></div>
+        <div class="year-control"><button id="prevYear">‹</button><b id="historyYear"></b><button id="nextYear">›</button></div>
+      </div>
+      <div class="stats-row">
+        <div><span>Erfasste Einträge</span><strong id="entryCount">0</strong></div>
+        <div><span>Überpensum</span><strong id="overCount">0</strong></div>
+        <button id="manualBalance">＋ Neuen Stand eintragen</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Datum</th><th>Dienst</th><th>Notiz</th><th class="number">Dienste</th><th></th></tr></thead>
+          <tbody id="entryRows"></tbody>
+        </table>
+        <div class="empty" id="emptyState"><span>♩</span><strong>Noch keine Dienste erfasst</strong><p>Wähle oben einen Dienst aus, um zu beginnen.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-head"><div><p class="eyebrow">KONFIGURATION</p><h2>Einstellungen</h2></div><button value="cancel" class="close" aria-label="Schliessen">×</button></div>
+      <p class="dialog-intro">Alle Werte gelten für das ausgewählte Kalenderjahr und können jederzeit angepasst werden.</p>
+      <div class="setting-group">
+        <label>Jahresziel <span>Anzahl Dienste</span><input type="number" id="settingTarget" min="0" step="0.5" required></label>
+      </div>
+      <h3>Werte pro Einsatz</h3>
+      <div class="setting-grid">
+        <label>Ganzes Wochenende<input type="number" id="settingWeekend" min="0" step="0.5" required></label>
+        <label>Einzelner Gottesdienst<input type="number" id="settingSingle" min="0" step="0.5" required></label>
+        <label>Einzeldienst<input type="number" id="settingOccasional" min="0" step="0.5" required></label>
+        <label>Begleitung<input type="number" id="settingAccompaniment" min="0" step="0.5" required></label>
+        <label>Diverse Zusatzdienste<input type="number" id="settingAdditional" min="0" step="0.5" required></label>
+      </div>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Abbrechen</button><button value="default" id="saveSettings" class="primary">Einstellungen speichern</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form method="dialog" id="editForm">
+      <div class="dialog-head"><div><p class="eyebrow">KORREKTUR</p><h2>Eintrag bearbeiten</h2></div><button value="cancel" class="close" aria-label="Schliessen">×</button></div>
+      <p class="dialog-intro">Datum, Art, Wert und Notiz können nachträglich korrigiert werden. Die Jahresabrechnung wird danach neu berechnet.</p>
+      <input type="hidden" id="editId">
+      <label class="stack-label">Datum<input type="date" id="editDate" required></label>
+      <label class="stack-label">Diensttyp<select id="editType" required>
+        <option value="weekend">Ganzes Wochenende</option><option value="singleService">Einzelner Gottesdienst</option><option value="occasional">Einzeldienst</option><option value="accompaniment">Begleitung</option><option value="additional">Diverse Zusatzdienste</option><option value="additionalHalf">Halber Zusatzdienst</option><option value="balance">Manueller Stand</option>
+      </select></label>
+      <label class="stack-label">Anzahl Dienste<input type="number" id="editPoints" min="0" step="0.5" required></label>
+      <label class="stack-label">Notiz <span>optional</span><input id="editNote" maxlength="160"></label>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Abbrechen</button><button value="default" id="saveEdit" class="primary">Korrektur speichern</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="balanceDialog">
+    <form method="dialog" id="balanceForm">
+      <div class="dialog-head"><div><p class="eyebrow">KORREKTUR</p><h2>Neuen Stand eintragen</h2></div><button value="cancel" class="close">×</button></div>
+      <p class="dialog-intro">Der eingegebene Stand ersetzt die bisherige Summe ab diesem Datum. Frühere Einträge bleiben sichtbar.</p>
+      <label class="stack-label">Datum<input type="date" id="balanceDate" required></label>
+      <label class="stack-label">Neuer Stand<input type="number" id="balanceValue" min="0" step="0.5" required></label>
+      <label class="stack-label">Begründung <span>optional</span><input id="balanceNote" maxlength="160" placeholder="z. B. Übertrag aus Abrechnung"></label>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Abbrechen</button><button value="default" id="saveBalance" class="primary">Stand übernehmen</button></div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
